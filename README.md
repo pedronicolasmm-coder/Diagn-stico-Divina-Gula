@@ -1,1 +1,1 @@
-# Diagn-stico-Divina-Gula
+# Diagnostico-Divina-Gula
