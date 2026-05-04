@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Estratégico — Divina Gula Doceria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #161616;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #e8e0d0;
+    --text-muted: #7a7060;
+    --text-dim: #b0a890;
+    --accent: #c9a84c;
+    --border: rgba(201,168,76,0.18);
+    --border-dim: rgba(255,255,255,0.06);
+    --red: #c0392b;
+    --green: #27ae60;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text-dim);
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+
+  .hero-meta-item {
+    text-align: center;
+  }
+
+  .hero-meta-item .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .hero-meta-item .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.4s forwards;
+  }
+
+  .scroll-hint span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 80px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  .section-title em { color: var(--gold); font-style: italic; }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin-bottom: 64px;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border-dim);
+    padding: 36px 32px;
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease;
+  }
+
+  .card:hover {
+    background: var(--bg3);
+    border-color: var(--border);
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  .card:hover::before { opacity: 1; }
+  .card:hover::after { height: 100%; }
+
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    transition: color 0.3s ease;
+  }
+
+  .card:hover .card-title { color: var(--gold); }
+
+  .card-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    transition: color 0.3s ease;
+  }
+
+  .card:hover .card-text { color: var(--text-dim); }
+
+  /* DATA SECTION */
+  .data-section {
+    background: var(--bg2);
+    border-top: 1px solid var(--border-dim);
+    border-bottom: 1px solid var(--border-dim);
+    padding: 100px 24px;
+  }
+
+  .data-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border-dim);
+    border: 1px solid var(--border-dim);
+    margin-top: 48px;
+  }
+
+  .data-item {
+    background: var(--bg2);
+    padding: 40px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: default;
+  }
+
+  .data-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: var(--gold);
+    transition: width 0.4s ease;
+  }
+
+  .data-item:hover {
+    background: var(--bg3);
+  }
+
+  .data-item:hover::before { width: 60%; }
+
+  .data-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+    transition: transform 0.3s ease;
+  }
+
+  .data-item:hover .data-num { transform: scale(1.08); }
+
+  .data-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .data-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* AUDIENCE */
+  .audience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  @media(max-width: 600px) { .audience-grid { grid-template-columns: 1fr; } }
+
+  .aud-block {
+    background: var(--bg2);
+    border: 1px solid var(--border-dim);
+    padding: 40px 36px;
+    transition: all 0.4s ease;
+  }
+
+  .aud-block:hover {
+    border-color: var(--border);
+    background: var(--bg3);
+  }
+
+  .aud-block h3 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+  }
+
+  .bar-item {
+    margin-bottom: 18px;
+  }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .bar-label span:last-child {
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .bar-track {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .bar-fill.animated { }
+
+  /* PILLARS */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+  }
+
+  .pillar {
+    border: 1px solid var(--border-dim);
+    padding: 40px 32px;
+    position: relative;
+    transition: all 0.5s ease;
+    cursor: default;
+    overflow: hidden;
+  }
+
+  .pillar-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(201,168,76,0.06);
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    line-height: 1;
+    transition: all 0.4s ease;
+  }
+
+  .pillar:hover .pillar-num {
+    color: rgba(201,168,76,0.14);
+    transform: scale(1.1);
+  }
+
+  .pillar-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .pillar h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+    transition: color 0.3s ease;
+  }
+
+  .pillar:hover h3 { color: var(--gold); }
+
+  .pillar p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    transition: color 0.3s ease;
+  }
+
+  .pillar:hover p { color: var(--text-dim); }
+
+  .pillar ul {
+    list-style: none;
+    margin-top: 20px;
+  }
+
+  .pillar ul li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s ease;
+  }
+
+  .pillar:hover ul li { color: var(--text-dim); }
+
+  .pillar ul li::before {
+    content: '—';
+    color: var(--gold);
+    font-size: 0.7rem;
+  }
+
+  .pillar:hover {
+    border-color: var(--border);
+    background: rgba(201,168,76,0.03);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    transform: translateY(-6px);
+  }
+
+  /* PROBLEMS / STATUS */
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 48px;
+  }
+
+  @media(max-width: 700px) { .status-grid { grid-template-columns: 1fr; } }
+
+  .status-block {
+    padding: 40px 36px;
+    border: 1px solid;
+    transition: all 0.4s ease;
+  }
+
+  .status-block.bad {
+    border-color: rgba(192,57,43,0.25);
+    background: rgba(192,57,43,0.04);
+  }
+
+  .status-block.good {
+    border-color: rgba(39,174,96,0.25);
+    background: rgba(39,174,96,0.04);
+  }
+
+  .status-block:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+
+  .status-block.bad:hover { border-color: rgba(192,57,43,0.5); }
+  .status-block.good:hover { border-color: rgba(39,174,96,0.5); }
+
+  .status-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-block.bad .status-label { color: #e74c3c; }
+  .status-block.good .status-label { color: #2ecc71; }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .status-block.bad .status-dot { background: #e74c3c; }
+  .status-block.good .status-dot { background: #2ecc71; }
+
+  .status-block ul {
+    list-style: none;
+  }
+
+  .status-block ul li {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+
+  .status-block ul li::before {
+    content: '×';
+    font-size: 1rem;
+    line-height: 1.3;
+    flex-shrink: 0;
+  }
+
+  .status-block.bad ul li::before { color: #e74c3c; }
+
+  .status-block.good ul li::before {
+    content: '✓';
+    color: #2ecc71;
+  }
+
+  /* POSITIONING */
+  .positioning-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 60px 48px;
+    text-align: center;
+    margin-top: 48px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+  }
+
+  .positioning-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .positioning-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .positioning-box:hover {
+    border-color: rgba(201,168,76,0.4);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+
+  .positioning-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    font-style: italic;
+    color: #fff;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .positioning-quote em { color: var(--gold); font-style: normal; }
+
+  /* TIMELINE */
+  .timeline {
+    margin-top: 60px;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+  }
+
+  .tl-item {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 40px;
+    padding-left: 64px;
+    position: relative;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: 20px;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: var(--bg);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tl-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .tl-item:hover .tl-dot::after { opacity: 1; }
+  .tl-item:hover .tl-dot { background: var(--gold-dim); }
+
+  .tl-content { flex: 1; }
+
+  .tl-step {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .tl-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    transition: color 0.3s ease;
+  }
+
+  .tl-item:hover .tl-title { color: var(--gold); }
+
+  .tl-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    transition: color 0.3s ease;
+  }
+
+  .tl-item:hover .tl-desc { color: var(--text-dim); }
+
+  /* CTA / CONCLUSION */
+  .conclusion {
+    background: var(--bg2);
+    border-top: 1px solid var(--border-dim);
+    padding: 120px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .conclusion::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .conclusion-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .conclusion h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  .conclusion h2 em { color: var(--gold); font-style: italic; }
+
+  .conclusion p {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  .conclusion p strong {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .big-statement {
+    margin: 60px auto;
+    border-top: 1px solid var(--border-dim);
+    border-bottom: 1px solid var(--border-dim);
+    padding: 48px 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .bs-item { text-align: center; }
+
+  .bs-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .bs-item.before .bs-label { color: #e74c3c; }
+  .bs-item.after .bs-label { color: #2ecc71; }
+
+  .bs-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--text-dim);
+  }
+
+  .bs-arrow {
+    color: var(--gold);
+    font-size: 1.5rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border-dim);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  footer span { color: var(--gold); }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(10,10,10,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* TOOLTIP EXPAND */
+  .expand-card {
+    position: relative;
+  }
+
+  .expand-card .card-extra {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s ease;
+    opacity: 0;
+  }
+
+  .expand-card:hover .card-extra {
+    max-height: 200px;
+    opacity: 1;
+  }
+
+  .card-extra {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .card-extra ul {
+    list-style: none;
+  }
+
+  .card-extra ul li {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-extra ul li::before {
+    content: '›';
+    color: var(--gold);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* TOOLTIP */
+  [data-tip] {
+    position: relative;
+  }
+
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: rgba(201,168,76,0.12);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    padding: 8px 14px;
+    border-radius: 2px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  [data-tip]:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* HIGHLIGHT WORD */
+  .hl {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Divina Gula</div>
+  <div class="nav-tag">Diagnóstico Estratégico · 2025</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Diagnóstico Estratégico de Instagram</div>
+  <h1>Divina <em>Gula</em><br>Doceria</h1>
+  <div class="hero-sub">O perfil já tem tudo. O que falta é direção.</div>
+  <div class="hero-divider"></div>
+  <div class="hero-meta">
+    <div class="hero-meta-item" data-tip="Seguidores ativos">
+      <div class="val">12.578</div>
+      <div class="label">Seguidores</div>
+    </div>
+    <div class="hero-meta-item" data-tip="Anos no mercado">
+      <div class="val">16</div>
+      <div class="label">Anos de Mercado</div>
+    </div>
+    <div class="hero-meta-item" data-tip="Público feminino">
+      <div class="val">89%</div>
+      <div class="label">Mulheres</div>
+    </div>
+    <div class="hero-meta-item" data-tip="Público em Santo Ângelo">
+      <div class="val">48,9%</div>
+      <div class="label">Público Local</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<section>
+  <div class="section-tag">01 — Visão Geral</div>
+  <h2 class="section-title">Um negócio <em>sólido</em>,<br>com comunicação a ajustar.</h2>
+  <p class="section-desc">A Divina Gula atua há quase 16 anos com doces tradicionais, finos e gourmets, bolos, tortas e treinamentos para confeiteiras. O produto é forte. A base existe. O gap está na estratégia.</p>
+
+  <div class="cards-grid reveal">
+    <div class="card expand-card">
+      <span class="card-icon">🎂</span>
+      <div class="card-title">Bolos & Tortas</div>
+      <div class="card-text">Principal fonte de lucro. Produto premium com potencial de posicionamento muito acima do praticado atualmente.</div>
+      <div class="card-extra">
+        <ul>
+          <li>Encomendas personalizadas</li>
+          <li>Mesas e festas completas</li>
+          <li>Alto ticket médio possível</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card expand-card">
+      <span class="card-icon">✨</span>
+      <div class="card-title">Doces Finos & Gourmets</div>
+      <div class="card-text">Produto com apelo sensorial enorme. Ideal para conteúdo de desejo — chocolate, recheio, apresentação final.</div>
+      <div class="card-extra">
+        <ul>
+          <li>Doces tradicionais e finos</li>
+          <li>Alto potencial em vídeos</li>
+          <li>Gatilho de desejo imediato</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card expand-card">
+      <span class="card-icon">🎓</span>
+      <div class="card-title">Treinamentos</div>
+      <div class="card-text">Vertical de crescimento ainda inexplorada. 16 anos de experiência = autoridade real para vender cursos e mentorias.</div>
+      <div class="card-extra">
+        <ul>
+          <li>Cursos para confeiteiras</li>
+          <li>Mentoria individual</li>
+          <li>Escalável e recorrente</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<div class="data-section">
+  <div class="data-inner">
+    <div class="section-tag">02 — Dados do Perfil</div>
+    <h2 class="section-title reveal">Números que <em>confirmam</em><br>o potencial.</h2>
+    <p class="section-desc reveal">Análise baseada nos insights reais do Instagram. Público qualificado, localização correta, base sólida.</p>
+
+    <div class="data-grid reveal">
+      <div class="data-item" data-tip="Crescimento positivo no período">
+        <div class="data-num">+92</div>
+        <div class="data-label">Novos Seguidores</div>
+        <div class="data-sub">163 entraram · 71 saíram</div>
+      </div>
+      <div class="data-item" data-tip="Maior faixa do público">
+        <div class="data-num">36%</div>
+        <div class="data-label">Mulheres 35–44</div>
+        <div class="data-sub">Decisoras de compra de festas</div>
+      </div>
+      <div class="data-item" data-tip="Segunda maior faixa">
+        <div class="data-num">28%</div>
+        <div class="data-label">Mulheres 25–34</div>
+        <div class="data-sub">Alto poder de decisão</div>
+      </div>
+      <div class="data-item" data-tip="Público na cidade base">
+        <div class="data-num">48,9%</div>
+        <div class="data-label">Santo Ângelo</div>
+        <div class="data-sub">+ Santa Rosa, Ijuí, Entre-Ijuís</div>
+      </div>
+    </div>
+
+    <div class="audience-grid reveal" style="margin-top: 48px;">
+      <div class="aud-block">
+        <h3>Gênero do Público</h3>
+        <div class="bar-item">
+          <div class="bar-label"><span>Mulheres</span><span>89,4%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="89.4"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Homens</span><span>10,6%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="10.6"></div></div>
+        </div>
+      </div>
+      <div class="aud-block">
+        <h3>Faixa Etária</h3>
+        <div class="bar-item">
+          <div class="bar-label"><span>35–44 anos</span><span>36,1%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="36.1"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>25–34 anos</span><span>28,3%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="28.3"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>45–54 anos</span><span>19,5%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="19.5"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aud-block reveal" style="margin-top: 2px; padding: 36px;">
+      <h3>Horários de Maior Atividade do Público</h3>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+        <span style="background: rgba(201,168,76,0.1); border: 1px solid var(--border); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 8px 18px; letter-spacing: 0.1em;">9h</span>
+        <span style="background: rgba(201,168,76,0.1); border: 1px solid var(--border); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 8px 18px; letter-spacing: 0.1em;">12h</span>
+        <span style="background: rgba(201,168,76,0.18); border: 1px solid var(--gold); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 8px 18px; letter-spacing: 0.1em;">18h ★</span>
+        <span style="background: rgba(201,168,76,0.18); border: 1px solid var(--gold); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 8px 18px; letter-spacing: 0.1em;">20h ★</span>
+        <span style="background: rgba(201,168,76,0.1); border: 1px solid var(--border); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 8px 18px; letter-spacing: 0.1em;">21h</span>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 16px;">★ Melhor janela para publicação: <strong style="color: var(--gold);">11h–12h</strong> e <strong style="color: var(--gold);">18h–20h</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- DIAGNOSIS -->
+<section>
+  <div class="section-tag">03 — Diagnóstico</div>
+  <h2 class="section-title reveal">O que <em>funciona</em><br>e o que precisa mudar.</h2>
+  <p class="section-desc reveal">O público está certo. O produto é forte. O gap está na comunicação.</p>
+
+  <div class="status-grid reveal">
+    <div class="status-block good">
+      <div class="status-label"><div class="status-dot"></div>Ativos e Funcionando</div>
+      <ul>
+        <li>Público altamente qualificado (decisoras de compra)</li>
+        <li>Localização correta para o modelo de negócio</li>
+        <li>Produto forte com visual atraente</li>
+        <li>16 anos de mercado e autoridade real</li>
+        <li>Boa base de seguidores (12.578)</li>
+        <li>Crescimento orgânico positivo</li>
+      </ul>
+    </div>
+    <div class="status-block bad">
+      <div class="status-label"><div class="status-dot"></div>Precisa de Atenção</div>
+      <ul>
+        <li>Posicionamento fraco e indefinido</li>
+        <li>Conteúdo sem função estratégica</li>
+        <li>Ausência de constância</li>
+        <li>16 anos de autoridade subutilizados</li>
+        <li>Nenhum uso de tráfego pago</li>
+        <li>Perfil funciona como catálogo, não como vendas</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- POSITIONING -->
+<section style="padding-top: 0;">
+  <div class="section-tag">04 — Posicionamento</div>
+  <h2 class="section-title reveal">A mensagem que<br><em>precisa guiar tudo.</em></h2>
+  <div class="positioning-box reveal">
+    <p class="positioning-quote">
+      "Ajudo famílias de <em>Santo Ângelo e região</em> a terem festas doces inesquecíveis com tortas e doces personalizados, e formo <em>confeiteiras que querem viver da confeitaria.</em>"
+    </p>
+  </div>
+  <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 24px; text-align: center;">Esta mensagem deve guiar: Bio · Conteúdos · Legendas · Vídeos · Tráfego Pago</p>
+</section>
+
+<!-- CONTENT PILLARS -->
+<section style="padding-top: 0;">
+  <div class="section-tag">05 — Estratégia de Conteúdo</div>
+  <h2 class="section-title reveal">Os 3 pilares que<br><em>geram resultado.</em></h2>
+  <p class="section-desc reveal">Frequência mínima recomendada: <span class="hl">3 vídeos por semana</span>. Simples, executável, consistente.</p>
+
+  <div class="pillars reveal">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-tag">Pilar 1 — Desejo & Vendas</div>
+      <h3>Gerar Encomenda</h3>
+      <p>Conteúdo que ativa o desejo imediato e leva ao Direct ou WhatsApp.</p>
+      <ul>
+        <li>Chocolate escorrendo</li>
+        <li>Corte de bolo ao vivo</li>
+        <li>Recheio e montagem</li>
+        <li>Apresentação final do produto</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-tag">Pilar 2 — Autoridade & Marca</div>
+      <h3>Valorizar o Produto</h3>
+      <p>Conteúdo que posiciona, cria confiança e justifica o preço premium.</p>
+      <ul>
+        <li>Bastidores da produção</li>
+        <li>16 anos de história</li>
+        <li>Montagem de festas completas</li>
+        <li>Quantidade de clientes atendidos</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-tag">Pilar 3 — Confeiteiras</div>
+      <h3>Vender Cursos</h3>
+      <p>Conteúdo técnico que atrai confeiteiras em formação e vende treinamentos.</p>
+      <ul>
+        <li>Dicas técnicas de confeitaria</li>
+        <li>Erros comuns e como evitar</li>
+        <li>Bastidores das aulas</li>
+        <li>Prova e depoimentos de alunos</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE FIXES -->
+<section style="padding-top: 0;">
+  <div class="section-tag">06 — Ajustes no Perfil</div>
+  <h2 class="section-title reveal">O que mudar<br><em>agora.</em></h2>
+
+  <div class="cards-grid reveal">
+    <div class="card expand-card">
+      <span class="card-icon">📌</span>
+      <div class="card-title">Bio Estratégica</div>
+      <div class="card-text">A bio precisa deixar claro: o que vende, onde atende, tempo de mercado e que há cursos disponíveis.</div>
+      <div class="card-extra">
+        <ul>
+          <li>O que você vende</li>
+          <li>Onde você atende</li>
+          <li>16 anos de mercado</li>
+          <li>Link para cursos / pedidos</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card expand-card">
+      <span class="card-icon">📂</span>
+      <div class="card-title">Destaques Organizados</div>
+      <div class="card-text">Criar uma organização clara nos destaques para facilitar a jornada do visitante até o pedido.</div>
+      <div class="card-extra">
+        <ul>
+          <li>Encomendas</li>
+          <li>Bolos & Tortas</li>
+          <li>Festas completas</li>
+          <li>Depoimentos + Cursos</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card expand-card">
+      <span class="card-icon">🎥</span>
+      <div class="card-title">Presença da Dona</div>
+      <div class="card-text">Dados confirmam: quando ela aparece, o perfil cresce. Precisa falar, aparecer e se posicionar com frequência.</div>
+      <div class="card-extra">
+        <ul>
+          <li>Aparição em reels e stories</li>
+          <li>Voz e personalidade da marca</li>
+          <li>Conexão humana = confiança</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTION PLAN -->
+<section style="padding-top: 0;">
+  <div class="section-tag">07 — Plano de Ação</div>
+  <h2 class="section-title reveal">Os próximos<br><em>3 meses.</em></h2>
+  <p class="section-desc reveal">Objetivos: pedidos via Direct/WhatsApp, constância de vendas, autoridade consolidada e demanda para cursos.</p>
+
+  <div class="timeline reveal">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-step">Passo 01</div>
+        <div class="tl-title">Definir Posicionamento Claro</div>
+        <div class="tl-desc">Ajustar bio, destaques e mensagem central. Tudo deve comunicar: quem é, o que vende, onde atende e por que é a escolha certa.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-step">Passo 02</div>
+        <div class="tl-title">Ativar os 3 Pilares de Conteúdo</div>
+        <div class="tl-desc">Manter mínimo de 3 vídeos por semana distribuídos entre desejo, autoridade e conteúdo para confeiteiras.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-step">Passo 03</div>
+        <div class="tl-title">Explorar Datas Sazonais</div>
+        <div class="tl-desc">Planejar conteúdo com antecedência para datas estratégicas: Dia das Mães, Festa Junina, Natal, formaturas, aniversários.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-step">Passo 04</div>
+        <div class="tl-title">Iniciar Tráfego Pago</div>
+        <div class="tl-desc">Após consistência orgânica estabelecida, iniciar testes com impulsionamento de conteúdos de alto desempenho para amplificar alcance.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<div class="conclusion">
+  <div class="conclusion-inner reveal">
+    <div class="section-tag" style="justify-content: center; margin-bottom: 32px;">08 — Conclusão</div>
+    <h2>O perfil já tem<br>tudo para <em>crescer.</em></h2>
+    <p style="margin-top: 32px;">O que falta <strong>não é esforço</strong> nem qualidade.</p>
+    <p>O que falta é <strong>direção estratégica.</strong></p>
+
+    <div class="big-statement">
+      <div class="bs-item before">
+        <div class="bs-label">Hoje</div>
+        <div class="bs-text">"Mostra muito,<br>mas vende pouco."</div>
+      </div>
+      <div class="bs-arrow">→</div>
+      <div class="bs-item after">
+        <div class="bs-label">Potencial</div>
+        <div class="bs-text">"Máquina previsível<br>de vendas."</div>
+      </div>
+    </div>
+
+    <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0;">Público certo · Região correta · Produto forte · Base sólida<br>
+    <strong style="color: var(--gold);">Falta apenas direção.</strong></p>
+  </div>
+</div>
+
+<footer>
+  <p>Diagnóstico Estratégico — <span>Divina Gula Doceria</span> · Santo Ângelo, RS · 2025</p>
+  <p style="margin-top: 12px;">Elaborado por <span>Pedro Nícolas Munareto Martins</span> · Agência de Marketing</p>
+</footer>
+
+<script>
+  // INTERSECTION OBSERVER for reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // BAR ANIMATION
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const fills = entry.target.querySelectorAll('.bar-fill');
+        fills.forEach(fill => {
+          const width = fill.getAttribute('data-width');
+          setTimeout(() => {
+            fill.style.width = width + '%';
+          }, 200);
+        });
+        barObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.aud-block').forEach(el => barObserver.observe(el));
+
+  // DATA COUNTER ANIMATION
+  function animateCounter(el, target, suffix = '') {
+    const duration = 1500;
+    const start = performance.now();
+    const isDecimal = target % 1 !== 0;
+
+    function update(time) {
+      const elapsed = time - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = isDecimal
+        ? (eased * target).toFixed(1)
+        : Math.round(eased * target);
+      el.textContent = suffix + current + (el.dataset.after || '');
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const nums = entry.target.querySelectorAll('.data-num');
+        nums.forEach(num => {
+          const text = num.textContent.trim();
+          const match = text.match(/([+%]?)([0-9.,]+)([%]?)/);
+          if (match) {
+            const prefix = match[1] || '';
+            const value = parseFloat(match[2].replace(',', '.'));
+            const after = match[3] || '';
+            num.dataset.after = after;
+            animateCounter(num, value, prefix);
+          }
+        });
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.data-grid').forEach(el => counterObserver.observe(el));
+
+  // PARALLAX subtle on hero
+  window.addEventListener('scroll', () => {
+    const hero = document.querySelector('.hero');
+    const scrolled = window.scrollY;
+    if (hero) {
+      hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+      hero.style.opacity = 1 - (scrolled / 600);
+    }
+  });
+</script>
+
+</body>
+</html>
